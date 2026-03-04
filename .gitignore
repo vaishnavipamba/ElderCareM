@@ -1,0 +1,50 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Distribution / packaging
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Pretrained model weights (large binary files)
+*.pth
+*.pt
+*.ckpt
+*.h5
+*.pb
+
+# Log files
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Pickle profiles (user-specific, not suitable for repo)
+user_profile.pkl
+
+# Video test files
+*.mp4
+*.avi
+*.mov
+*.mkv
