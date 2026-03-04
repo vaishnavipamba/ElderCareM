@@ -12,6 +12,7 @@ os.environ['TF_ENABLE_ONEDNN_OPTS'] = '0'
 
 import cv2
 import numpy as np
+from twilio_sms import send_alert_sms
 import sys
 import time
 from datetime import datetime, timedelta
@@ -588,6 +589,7 @@ class VideoBasedMonitor:
                                     'timestamp': datetime.now().isoformat(),
                                     'user_id': self.user_profile.user_id,
                                     'alert_type': 'MOTION_ANOMALY',
+                                    'alert_level': severity,   # HIGH / MEDIUM — used by twilio_sms
                                     'anomaly_type': anomaly['type'],
                                     'severity': severity,
                                     'message': anomaly['message'],
@@ -598,10 +600,12 @@ class VideoBasedMonitor:
                                     }
                                 }
                                 
-                                # Add to motion alerts (avoid duplicates)
+                                # Add to motion alerts (avoid duplicates) and send SMS
                                 if not self.motion_alerts or self.motion_alerts[-1]['anomaly_type'] != anomaly['type']:
                                     self.motion_alerts.append(motion_alert)
                                     print(f"[MOTION ALERT] {severity}: {anomaly['type']} - {anomaly['message']}")
+                                    # ── Send SMS to caregiver ──────────────
+                                    send_alert_sms(motion_alert, self.user_profile.user_id)
                                 
                                 # Display on frame (Using the HUD coordinates established above)
                                 alert_y = hud_y + 110 + len(self.motion_alerts) * 30
@@ -633,6 +637,8 @@ class VideoBasedMonitor:
                                 # SET last_alert so the red CRITICAL/HIGH banner fires on screen
                                 self.last_alert = stillness_alert
                                 print(f"[{alert_lvl}] No motion detected for {stillness_dur:.1f} seconds!")
+                                # ── Send SMS to caregiver ──────────────────
+                                send_alert_sms(stillness_alert, self.user_profile.user_id)
                         
                         # Only process skeleton if motion detected (more efficient) and skeleton extractor available
                         # Skip this check during warmup
@@ -677,6 +683,8 @@ class VideoBasedMonitor:
                                         alert_level = result['alert'].get('alert_level', 'UNKNOWN')
                                         alert_color = (0, 0, 255) if alert_level == 'CRITICAL' else (0, 165, 255)
                                         print(f"[ALERT] {alert_level}: {activity} (Confidence: {confidence:.1%})")
+                                        # ── Send SMS to caregiver ──────────
+                                        send_alert_sms(result['alert'], self.user_profile.user_id)
                                     else:
                                         print(f"[{self.frame_count:5d}] {activity:20s} | {confidence:6.1%} | Skeleton: {result['sequence_length']} frames")
 

@@ -43,6 +43,10 @@ Thumbs.db
 # Pickle profiles (user-specific, not suitable for repo)
 user_profile.pkl
 
+# Environment / secrets — NEVER commit this
+.env
+**/.env
+
 # Video test files
 *.mp4
 *.avi
